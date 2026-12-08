@@ -40,8 +40,11 @@ def built():
 
 @lru_cache(maxsize=None)
 def poppler_page(file: str, page: int) -> str:
-    out = subprocess.run(["pdftotext", "-layout", "-f", str(page), "-l", str(page), str(PDF_DIR / file), "-"],
-                         capture_output=True, text=True, check=True).stdout
+    # -enc UTF-8 + explicit decode: on Windows, text=True would otherwise decode with cp1252
+    # and turn '–', '°', '×' into mojibake.
+    out = subprocess.run(["pdftotext", "-enc", "UTF-8", "-layout", "-f", str(page), "-l", str(page),
+                          str(PDF_DIR / file), "-"],
+                         capture_output=True, encoding="utf-8", check=True).stdout
     return out
 
 
@@ -76,7 +79,8 @@ def test_row_count_matches_second_reader():
     for pdf in PDFS:
         # a range attribute (e.g. Power Envelope) feeds several columns -> count distinct (page, attribute)
         n_pdfplumber = len({(r.page, r.attribute) for r in rows if r.source_file == pdf.name and r.section == "spec table"})
-        text = subprocess.run(["pdftotext", "-layout", str(pdf), "-"], capture_output=True, text=True).stdout
+        text = subprocess.run(["pdftotext", "-enc", "UTF-8", "-layout", str(pdf), "-"],
+                              capture_output=True, encoding="utf-8").stdout
         n_poppler = sum(1 for line in text.splitlines() if re.match(rf"^\s{{0,2}}{SPEC_TYPES}\s{{2,}}\S", line))
         assert n_pdfplumber == n_poppler, f"{pdf.name}: pdfplumber {n_pdfplumber} vs pdftotext {n_poppler}"
 
