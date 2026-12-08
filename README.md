@@ -4,7 +4,7 @@ This pipeline turns 20 NVIDIA Jetson / IGX and partner-system datasheet PDFs int
 
 | | |
 |---|---|
-| Output | [`output/nvidia_marketplace_catalog.xlsx`](output/nvidia_marketplace_catalog.xlsx), plus `catalog.json` / `catalog.csv` for the agent |
+| Output | [`output/nvidia_marketplace_catalog.xlsx`](output/nvidia_marketplace_catalog.xlsx), plus `catalog_agent.md` / `catalog.json` / `catalog.csv` for the agent |
 | Coverage | 20 products, 95 typed columns, 526 extracted facts, 0 unmapped attributes, 0 parse errors |
 | Verification | 52 tests: every fact is re-found on its page by a second PDF reader, and 45 golden values were checked by hand |
 | QA in the workbook | 204 automatic checks: 172 OK, 3 WARN (real datasheet inconsistencies), 29 INFO |
@@ -47,7 +47,7 @@ flowchart LR
 | `datasheet_ingest/qa.py` | Rule-based consistency checks. Every check that runs is written out, so passes show as well as failures. |
 | `datasheet_ingest/write.py` | Excel workbook with cell comments, JSON/CSV for the agent. |
 | `tests/test_catalog.py` | Accuracy tests (see *Verification*). |
-| `agent/` | System prompt and the five recorded demo queries. |
+| `agent/` | System prompt, setup steps, and the five demo queries with live answers. |
 
 ## Which information I kept, and why
 
@@ -142,8 +142,8 @@ The pipeline stays deterministic for repeatability and auditability. An LLM woul
 ```
 datasheet_ingest/     pipeline package (extract → normalize → qa → write)
 tests/                accuracy tests
-output/               nvidia_marketplace_catalog.xlsx, catalog.json, catalog.csv
-agent/                system_prompt.md, demo_queries.md
+output/               nvidia_marketplace_catalog.xlsx, catalog_agent.md, catalog.json, catalog.csv
+agent/                system_prompt.md, demo_queries.md (live answers), README.md (setup)
 docs/DEMO_PACK.md     demo pack for the Sales rep
 data/datasheets/      put the PDFs here (not committed)
 ```
