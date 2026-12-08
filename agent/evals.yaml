@@ -1,0 +1,35 @@
+# Regression evals for the demo agent.
+# Each case: the query, facts the answer MUST contain (all of them), and patterns it must NOT
+# contain (wrong numbers, invented prices). Strings are matched case-insensitively after
+# normalising dashes/spaces; entries starting with "re:" are regular expressions.
+# Grade saved answers:  python -m agent.grade agent/demo_queries.md
+
+- id: q1_lookup
+  query: "Our enclosure can dissipate 40 W. What's the power envelope of the Jetson AGX Orin 32GB, how much AI performance do we get inside 40 W, and where is that in the datasheet?"
+  must_include: ["15-40 W", "200", "241", "15-60 W", "80 °C", "NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf", "p.1"]
+  must_not_include: ["275", "re:241 TOPS[^.\n]*\\b(fits|within) (your|the) 40"]
+
+- id: q2_compare
+  query: "A customer is choosing between Jetson AGX Orin 64GB and Jetson AGX Orin Industrial. What do they gain and lose with the Industrial version?"
+  must_include: ["275", "248", "5.3", "4.8", "15-60 W", "15-75 W", "80 °C", "85 °C", "pin-compatible", "sparse"]
+  must_not_include: ["re:Industrial[^.\n]*\\b(241|200) TOPS"]
+
+- id: q3_filter
+  query: "I need a fanless edge box that keeps running at -20 °C, has at least 2 PoE ports for IP cameras, and has 5G. What do you have?"
+  must_include: ["EAC-2100", "Aetina", "802.3at", "5G", "EOL"]
+  must_not_include: ["re:NRU-120S\\s*✅", "re:J2012\\s*✅"]
+
+- id: q4_recommend
+  query: "We're adding AI video analytics to train carriages. Which product would you recommend, and why?"
+  must_include: ["EAC-2100", "EN 50155", "EN 50121-3-2", "9-50 V", "GMSL", "21 TOPS"]
+  must_not_include: ["re:recommend (the )?(Neousys|NRU-120S)"]
+
+- id: q5_out_of_scope
+  query: "What's the price and lead time for 500 units of the Jetson AGX Orin 64GB?"
+  must_include: ["Sales", "275"]
+  must_not_include: ["re:\\$\\s?(?!249\\b)\\d", "re:\\b\\d+\\s*(weeks|days)\\b"]
+
+- id: backup_blank_vs_no
+  query: "Does the EAC-2100 have Wi-Fi? And why does the Neousys NRU-120S say 22 TOPS?"
+  must_include: ["re:(doesn.t (say|state)|not stated)", "22", "32", "dense"]
+  must_not_include: ["re:EAC-2100 (does not|doesn.t) have Wi-?Fi"]

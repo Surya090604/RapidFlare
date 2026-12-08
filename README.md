@@ -6,7 +6,7 @@ This pipeline turns 20 NVIDIA Jetson / IGX and partner-system datasheet PDFs int
 |---|---|
 | Output | [`output/nvidia_marketplace_catalog.xlsx`](output/nvidia_marketplace_catalog.xlsx), plus `catalog_agent.md` / `catalog.json` / `catalog.csv` for the agent |
 | Coverage | 20 products, 95 typed columns, 526 extracted facts, 0 unmapped attributes, 0 parse errors |
-| Verification | 52 tests: every fact is re-found on its page by a second PDF reader, and 45 golden values were checked by hand |
+| Verification | 56 tests: every spec-table fact is re-found on its page by a second PDF reader, 45 golden values were checked by hand, and the agent's demo answers are graded against an eval suite |
 | QA in the workbook | 204 automatic checks: 172 OK, 3 WARN (real datasheet inconsistencies), 29 INFO |
 
 ---
@@ -18,7 +18,8 @@ python -m venv .venv && source .venv/bin/activate      # Python 3.10+
 pip install -r requirements.txt
 # put the 20 PDFs from fde-datasheets.zip in data/datasheets/
 python -m datasheet_ingest --pdf-dir data/datasheets --out output
-python -m pytest -q        # optional: accuracy tests (needs poppler's `pdftotext` for 2 of them)
+python -m pytest -q        # optional: accuracy + agent-eval tests (needs poppler's `pdftotext` for 2 of them)
+python -m agent.grade agent/demo_queries.md   # grade the agent's recorded answers against agent/evals.yaml
 ```
 
 The command prints one line per PDF and a QA summary. It exits non-zero if any extraction ERROR occurs, so it can gate a CI job.
@@ -47,6 +48,7 @@ flowchart LR
 | `datasheet_ingest/qa.py` | Rule-based consistency checks. Every check that runs is written out, so passes show as well as failures. |
 | `datasheet_ingest/write.py` | Excel workbook with cell comments, JSON/CSV for the agent. |
 | `tests/test_catalog.py` | Accuracy tests (see *Verification*). |
+| `agent/evals.yaml`, `agent/grade.py` | Regression evals for the agent: facts each demo answer must contain and wrong facts it must not (e.g. an invented price, the 241 TOPS Super-mode figure presented as fitting 40 W). Deterministic grader, no LLM. |
 | `agent/` | System prompt, setup steps, and the five demo queries with live answers. |
 
 ## Which information I kept, and why
@@ -88,6 +90,7 @@ Design decisions worth calling out:
 - **Fallback test.** The word-coordinate extractor reproduces the ruled-table extractor exactly on all 25 pages.
 - **45 golden values**, hand-checked against the PDFs. They include multi-line cells, ranges, values on page 2, and summary-only facts.
 - **Provenance test.** Every value has a source with a page, or an explicit `file name` / `derived` origin.
+- **Agent evals.** `agent/evals.yaml` lists 43 checks across the 5 demo queries and 1 backup (must-include facts and must-not-include errors). The live answers pass all 6 cases, and tests confirm the grader fails an answer with an invented price, the Super-mode trap, or a blank read as "No". Today it grades saved answers; the next step is running it against the live agent whenever the catalog or prompt changes.
 - **Summary-vs-table cross-check.** 100 facts in the summary paragraphs (CUDA cores, memory, TOPS, power ranges, port counts, temperatures, voltages, dimensions) are compared with the table automatically. All agree.
 
 ## What I noticed reviewing my own catalog
@@ -141,7 +144,7 @@ The pipeline stays deterministic for repeatability and auditability. An LLM woul
 
 ```
 datasheet_ingest/     pipeline package (extract → normalize → qa → write)
-tests/                accuracy tests
+tests/                accuracy tests + agent-eval tests
 output/               nvidia_marketplace_catalog.xlsx, catalog_agent.md, catalog.json, catalog.csv
 agent/                system_prompt.md, demo_queries.md (live answers), README.md (setup)
 docs/DEMO_PACK.md     demo pack for the Sales rep
