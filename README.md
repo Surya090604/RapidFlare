@@ -83,7 +83,7 @@ Design decisions worth calling out:
 
 ## Verification (how I know the catalog is accurate)
 
-- **Second-reader test.** Every one of the 526 spec-table facts is checked against poppler's `pdftotext` output for the page it claims to come from. That is a different PDF engine from the one that extracted it.
+- **Second-reader test.** All 507 facts taken from the spec tables (2,226 words and numbers) are checked against poppler's `pdftotext` output for the page they claim to come from. That is a different PDF engine from the one that extracted them. The other 19 of the 526 facts come from summary sentences; they are covered by the golden values and the summary-vs-table QA checks.
 - **Row-count test.** The number of spec rows per PDF matches between the two readers for all 20 files.
 - **Fallback test.** The word-coordinate extractor reproduces the ruled-table extractor exactly on all 25 pages.
 - **45 golden values**, hand-checked against the PDFs. They include multi-line cells, ranges, values on page 2, and summary-only facts.
