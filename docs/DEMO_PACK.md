@@ -12,7 +12,7 @@ Their applications engineers lose their day answering *"which part fits, how do 
 
 ## 1. The catalog
 
-- **Link:** `output/nvidia_marketplace_catalog.xlsx` in the GitHub repo *(add the repo link here)*
+- **Link:** [`output/nvidia_marketplace_catalog.xlsx`](https://github.com/Surya090604/RapidFlare/blob/main/output/nvidia_marketplace_catalog.xlsx) in [github.com/Surya090604/RapidFlare](https://github.com/Surya090604/RapidFlare)
 - **Contents:** 20 products × 95 typed columns (units in the headers), built by our ingestion pipeline with no manual typing. **Hover any cell** to see the datasheet file and page it came from.
 - **Sheets:** Catalog · Sources (per-cell provenance) · Specs_Long (526 facts, raw text next to the parsed value) · QA_Checks (204 automatic checks) · Data_Dictionary · About
 - **Worth showing the Director:** the QA sheet. It found **real inconsistencies in their own datasheets**:
