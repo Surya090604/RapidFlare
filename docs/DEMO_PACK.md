@@ -34,7 +34,9 @@ Their applications engineers lose their day answering *"which part fits, how do 
 | Pricing and lead-time questions | **Honest limits + handoff to Sales** (lead capture) | Website → their Sales team |
 | Internal: prepping for customer calls | **Sales prep**: "why X over Y", known datasheet caveats | Their Sales team |
 
-## 3. Five demo queries (answers recorded from the agent)
+## 3. Five demo queries (answers recorded live from the agent)
+
+Recorded live on 8 Dec 2026 in a Claude Project running our system prompt over the generated catalog. Each query ran in a fresh chat, and every number was checked against the PDFs. Below is a summary; the agent's full answers are in [agent/demo_queries.md](../agent/demo_queries.md).
 
 **1. Spec lookup.** *"Our enclosure can dissipate 40 W. What's the power envelope of the Jetson AGX Orin 32GB, how much AI performance do we get inside 40 W, and where is that in the datasheet?"*
 → It fits in base mode: **15–40 W, 200 TOPS** (INT8, sparse). The **241 TOPS Super mode figure** comes with a **15–60 W** envelope, so it would break the budget. The module TTP limit is 80 °C. *Source: AGX Orin 32GB datasheet, p.1 (Power and Performance sections).*
@@ -49,7 +51,7 @@ Their applications engineers lose their day answering *"which part fits, how do 
 → **Vecow EAC-2100**: the only product whose datasheet lists the *railway* domain and the **EN 50155 / EN 50121-3-2** rail certifications. It also has a 9–50 V input, is fanless, carries MIL-STD-810G shock and vibration ratings, has 4 GMSL camera inputs, 5G, and DIN-rail mounting. Caveat: its 21 TOPS (Xavier NX) suits a few streams; for more compute, no rail-certified Orin/Thor system is in the catalog, so we'd escalate. *Source: Vecow datasheet, p.1–2.*
 
 **5. Can't answer.** *"Price and lead time for 500 AGX Orin 64GB?"*
-→ "That isn't in the datasheets, so I won't guess. I'll pass it to the NVIDIA Marketplace sales team with your quantity." It still gives the key specs and offers the Industrial and 32GB versions as alternatives to compare. *(The only price in the catalog is the $249 Orin Nano Super Developer Kit.)*
+→ "That isn't in the datasheets, so I won't guess. I'll pass it to the NVIDIA Marketplace sales team with your quantity." It still gives the key specs, reminds the customer that a module needs a carrier board, points to the pin-compatible AGX Orin Industrial, and asks for delivery schedule and region so Sales can quote. *(The only price in the catalog is the $249 Orin Nano Super Developer Kit.)*
 
 **Backup questions if the Director asks something live:** *"Does the EAC-2100 have Wi-Fi?"* (answer: not stated, which is different from "no") · *"Which modules share the AGX Orin connector?"* · *"Thor T5000 or T4000 for a humanoid?"* · *"Why does the Neousys say 22 TOPS?"*
 
